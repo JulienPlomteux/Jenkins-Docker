@@ -1,7 +1,9 @@
 # Jenkins-Docker
 
-Custom Jenkins image: LTS on JDK 21, Docker CLI, and Blue Ocean +
-Docker Workflow plugins, all pinned for reproducible builds.
+Custom Jenkins image: LTS on JDK 21, Docker CLI, and the plugins
+actually used by the live jobs (freestyle Git/GitHub/Docker builds,
+multibranch pipelines, Sonar), all pinned for reproducible builds.
+No BlueOcean — the classic UI is enough for these jobs.
 
 - Base image: `jenkins/jenkins:<JENKINS_VERSION>-jdk21` (see `ARG` in `Dockerfile`)
 - Plugins: `plugins.txt` — every plugin including transitive dependencies,

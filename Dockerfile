@@ -3,7 +3,7 @@ FROM jenkins/jenkins:${JENKINS_VERSION}-jdk21
 
 ARG JENKINS_VERSION
 LABEL org.opencontainers.image.title="Jenkins (custom)" \
-      org.opencontainers.image.description="Jenkins LTS on JDK 21 with Docker CLI and pinned Blue Ocean / Docker Workflow plugins" \
+      org.opencontainers.image.description="Jenkins LTS on JDK 21 with Docker CLI and pinned plugins for freestyle + multibranch Docker builds" \
       org.opencontainers.image.source="https://github.com/JulienPlomteux/Jenkins-Docker" \
       org.opencontainers.image.version="${JENKINS_VERSION}"
 
