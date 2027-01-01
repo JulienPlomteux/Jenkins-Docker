@@ -1,1 +1,42 @@
 # Jenkins-Docker
+
+Custom Jenkins image: LTS on JDK 21, Docker CLI, and Blue Ocean +
+Docker Workflow plugins, all pinned for reproducible builds.
+
+- Base image: `jenkins/jenkins:<JENKINS_VERSION>-jdk21` (see `ARG` in `Dockerfile`)
+- Plugins: `plugins.txt` — every plugin including transitive dependencies,
+  installed with `jenkins-plugin-cli --latest=false`, so a future plugin
+  release can never silently require a newer Jenkins core than the pinned one.
+- Runs as the non-root `jenkins` user; no Docker daemon, secrets, or
+  credentials are baked into the image.
+
+## Build
+
+```bash
+docker build --pull --no-cache -t jenkins:2.580.3 .
+```
+
+Always use `--pull --no-cache` (or purge the cached base image) when
+rebuilding in Jenkins — otherwise a stale cached `jenkins/jenkins` base
+is reused and plugin installation fails against it.
+
+## Run
+
+```bash
+docker run -d --name jenkins -p 8080:8080 -p 50000:50000 \
+  -v jenkins_home:/var/jenkins_home \
+  jenkins:2.580.3
+```
+
+For Docker builds from Jenkins, either run a `docker:dind` sidecar or
+mount the host Docker socket. Mounting `/var/run/docker.sock` gives
+Jenkins root-equivalent access to the host — only do it on a dedicated
+host, never on a multi-tenant machine.
+
+## Updating
+
+1. Bump `JENKINS_VERSION` in the `Dockerfile` to a newer LTS.
+2. Refresh `plugins.txt` (e.g. inside a running container:
+   `jenkins-plugin-cli --available-updates --output txt --plugin-file /usr/share/jenkins/ref/plugins.txt`),
+   review the diff, and commit it.
+3. Rebuild with `--pull --no-cache` and test before deploying.
