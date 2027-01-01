@@ -64,7 +64,7 @@ jjwt-api:0.13.0-141.vd58b_a_9592b_6c
 joda-time-api:2.15.2-217.veb_c26565f52f
 jquery3-api:3.8.0-763.vde263c2767db_
 json-api:20261213-235.v45ea_a_9ef118b_
-json-path-api:2.9.0-148.v22a_7ffe323ce
+json-path-api:3.0.0-236.v4298487c9d01
 junit:1458.1460.vd53b_087eeb_2c
 mailer:534.v1b_36f5864073
 mina-sshd-api-common:2.20.1-199.v8ce76b_c93542
