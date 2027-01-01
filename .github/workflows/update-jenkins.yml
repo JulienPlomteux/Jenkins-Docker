@@ -1,0 +1,39 @@
+name: Update Jenkins
+
+on:
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bump Jenkins LTS and refresh plugins.txt
+        run: ./scripts/update-jenkins.sh
+      - name: Verify the updated image builds
+        run: docker build --pull --no-cache -t jenkins:update-test .
+      - name: Open a PR if anything changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet && [ -z "$(git status --porcelain)" ]; then
+            echo "Nothing to update."
+            exit 0
+          fi
+          VERSION=$(sed -n 's/^ARG JENKINS_VERSION=//p' Dockerfile | head -1)
+          BRANCH="chore/update-jenkins-$(date +%Y%m%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add Dockerfile plugins.txt
+          git commit -m "chore: update Jenkins to $VERSION"
+          git push -u origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "chore: update Jenkins to $VERSION" \
+            --body "Automated weekly update: latest LTS core plus latest plugin versions for that core. Verified with a \`docker build --pull --no-cache\`. Review the \`plugins.txt\` diff, then merge and rebuild the Jenkins image with \`--pull --no-cache\`."

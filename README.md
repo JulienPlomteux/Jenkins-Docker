@@ -35,8 +35,14 @@ host, never on a multi-tenant machine.
 
 ## Updating
 
-1. Bump `JENKINS_VERSION` in the `Dockerfile` to a newer LTS.
-2. Refresh `plugins.txt` (e.g. inside a running container:
-   `jenkins-plugin-cli --available-updates --output txt --plugin-file /usr/share/jenkins/ref/plugins.txt`),
-   review the diff, and commit it.
-3. Rebuild with `--pull --no-cache` and test before deploying.
+A scheduled GitHub Actions workflow (`.github/workflows/update-jenkins.yml`,
+weekly) bumps `JENKINS_VERSION` to the latest LTS, refreshes `plugins.txt`,
+verifies the image builds, and opens a PR — review and merge it, then rebuild
+the Jenkins image with `--pull --no-cache`.
+
+To do it manually:
+
+```bash
+./scripts/update-jenkins.sh --check   # report only, exit 1 if updates exist
+./scripts/update-jenkins.sh           # apply core + plugin bumps
+```
