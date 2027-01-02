@@ -29,6 +29,13 @@ docker run --rm --user root -v "$PWD:/work" -w /work \
   jenkins-plugin-cli --available-updates --output txt \
     --plugin-file plugins.txt --jenkins-version "$TARGET" --no-download > "$tmp"
 [ -s "$tmp" ] || { echo "Plugin refresh produced no output" >&2; exit 1; }
+# Workaround for jenkinsci/docker-plugin#1396: HttpClient 5.7 removed the
+# PoolingHttpClientConnectionManager constructor docker-java-api 3.7.1 calls.
+# Keep hc5 on the last 5.6 release until a fixed docker-java-api ships.
+if grep -q '^apache-httpcomponents-client-5-api:5\.7-' "$tmp"; then
+  sed -i 's|^apache-httpcomponents-client-5-api:.*|apache-httpcomponents-client-5-api:5.6.5-213.v1ccb_35d487e6|' "$tmp"
+  echo "Pinned apache-httpcomponents-client-5-api back to 5.6.5-213 (docker-plugin#1396 workaround)"
+fi
 
 if diff -q plugins.txt "$tmp" >/dev/null; then
   echo "plugins.txt already up to date"
